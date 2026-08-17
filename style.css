@@ -1,10 +1,10 @@
 * { box-sizing: border-box; touch-action: none; }
-body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #ffe6eb; font-family: sans-serif; overflow: hidden; }
+body, html { margin: 0; padding: 0; width: 100%; height: 100dvh; background: #ffe6eb; font-family: sans-serif; overflow: hidden; }
 
-#game-wrapper { display: flex; flex-direction: column; width: 100vw; height: 100vh; }
+#game-wrapper { display: flex; flex-direction: column; width: 100vw; height: 100dvh; overflow: hidden; }
 
 .scene {
-    flex: 40;
+    flex: 0 0 26vh;
     background-image: url('assets/images/salon/bg_floor1_general.png');
     background-size: cover;
     background-position: center;
@@ -12,41 +12,49 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #ffe6
     border-bottom: 4px solid #ff85a2;
 }
 
-.avatar-box { position: absolute; bottom: 10px; left: 15px; width: 90px; }
+.avatar-box { position: absolute; bottom: 8px; left: 12px; width: 70px; }
 .avatar-box img { width: 100%; height: auto; }
-.bubble { position: absolute; top: -30px; background: #fff; padding: 5px 10px; border-radius: 10px; font-size: 12px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+.bubble { position: absolute; top: -28px; background: #fff; padding: 4px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
 
-.controls { position: absolute; bottom: 10px; right: 10px; display: flex; gap: 5px; }
-.loc-btn { padding: 6px 12px; border-radius: 10px; border: none; background: #fff; font-weight: bold; color: #666; cursor: pointer; }
+.controls { position: absolute; bottom: 8px; right: 10px; display: flex; gap: 5px; }
+.loc-btn { padding: 5px 10px; border-radius: 8px; border: none; background: #fff; font-weight: bold; font-size: 12px; color: #666; cursor: pointer; }
 .loc-btn.active { background: #ff85a2; color: #fff; }
 
 .board {
-    flex: 60;
+    flex: 1;
+    min-height: 0;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     grid-template-rows: repeat(5, 1fr);
-    gap: 8px;
-    padding: 10px;
+    gap: 4px;
+    padding: 6px;
     background: rgba(255,255,255,0.4);
     user-select: none;
 }
+
 .cell {
     background: #fff;
-    border-radius: 12px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     position: relative;
     overflow: visible;
+    min-width: 0;
+    min-height: 0;
 }
+
 .cell img {
-    width: 70%;
+    max-width: 85%;
+    max-height: 85%;
+    object-fit: contain;
     pointer-events: none;
     position: relative;
     z-index: 2;
     will-change: transform, opacity;
 }
+
 .cell.pop img {
     animation: pop 0.25s ease-out forwards;
 }

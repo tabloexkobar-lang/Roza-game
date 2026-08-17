@@ -22,10 +22,14 @@ function getRandomIcon() { return icons[Math.floor(Math.random() * icons.length)
 function delay(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
 function initBoard() {
-    boardState = [];
-    for (let i = 0; i < width * width; i++) boardState.push(getRandomIcon());
-    while (checkMatches().length > 0) boardState = boardState.map(() => getRandomIcon());
+    generateValidBoard();
     renderBoard();
+}
+
+function generateValidBoard() {
+    do {
+        boardState = Array.from({ length: width * width }, getRandomIcon);
+    } while (checkMatches().length > 0 || !hasPossibleMoves());
 }
 
 function renderBoard() {
@@ -71,6 +75,38 @@ function renderBoard() {
     }
 }
 
+// Проверка наличия хотя бы одного возможного хода
+function hasPossibleMoves() {
+    for (let r = 0; r < width; r++) {
+        for (let c = 0; c < width; c++) {
+            let idx = r * width + c;
+            
+            // Проверка обмена вправо
+            if (c < width - 1) {
+                swapInState(idx, idx + 1);
+                let hasMatch = checkMatches().length > 0;
+                swapInState(idx, idx + 1);
+                if (hasMatch) return true;
+            }
+            
+            // Проверка обмена вниз
+            if (r < width - 1) {
+                swapInState(idx, idx + width);
+                let hasMatch = checkMatches().length > 0;
+                swapInState(idx, idx + width);
+                if (hasMatch) return true;
+            }
+        }
+    }
+    return false;
+}
+
+function swapInState(i1, i2) {
+    const temp = boardState[i1];
+    boardState[i1] = boardState[i2];
+    boardState[i2] = temp;
+}
+
 async function animateSwap(i1, i2) {
     const cell1 = boardEl.children[i1];
     const cell2 = boardEl.children[i2];
@@ -85,7 +121,6 @@ async function animateSwap(i1, i2) {
     const dx = rect2.left - rect1.left;
     const dy = rect2.top - rect1.top;
 
-    // Выводим свайпаемые элементы на передний план
     img1.style.zIndex = '100';
     img2.style.zIndex = '100';
 
@@ -110,9 +145,7 @@ async function swapCells(i1, i2) {
     
     await animateSwap(i1, i2);
 
-    const temp = boardState[i1];
-    boardState[i1] = boardState[i2];
-    boardState[i2] = temp;
+    swapInState(i1, i2);
     renderBoard();
 
     const matches = checkMatches();
@@ -121,11 +154,11 @@ async function swapCells(i1, i2) {
         await processMatches();
     } else {
         await animateSwap(i1, i2);
-        boardState[i2] = boardState[i1];
-        boardState[i1] = temp;
+        swapInState(i1, i2);
         renderBoard();
     }
     
+    await checkAndHandleDeadlock();
     isAnimating = false;
 }
 
@@ -179,6 +212,16 @@ async function processMatches() {
         renderBoard();
         await delay(200);
         matches = checkMatches();
+    }
+}
+
+async function checkAndHandleDeadlock() {
+    if (!hasPossibleMoves()) {
+        bubbleEl.innerText = 'Нет ходов! Перемешиваем...';
+        await delay(800);
+        generateValidBoard();
+        renderBoard();
+        bubbleEl.innerText = 'Привет!';
     }
 }
 
