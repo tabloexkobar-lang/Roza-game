@@ -1,0 +1,11 @@
+{
+  "description": "Mapping of icon names to image filenames for assets/images/icons.",
+  "icons": {
+    "flacon": "flacon.png",
+    "dryer": "dryer.png",
+    "massager": "massager.png",
+    "perfume": "perfume.png",
+    "hairbrush": "hairbrush.png",
+    "mirror": "mirror.png"
+  }
+}

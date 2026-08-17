@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Салон красоты</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-wrapper">
+        <div id="scene" class="scene">
+            <div id="avatar-container" class="avatar-box">
+                <div id="bubble" class="bubble">Привет!</div>
+                <img id="avatar" src="assets/images/characters/nastya_normal.png" alt="Настя">
+            </div>
+            <div class="controls">
+                <button class="loc-btn active" onclick="switchLocation('general', 'nastya', 'assets/images/salon/bg_floor1_general.png')">Зал</button>
+                <button class="loc-btn" onclick="switchLocation('reception', 'oksana', 'assets/images/salon/bg_floor1_reception.png')">Ресепшен</button>
+            </div>
+        </div>
+        <div id="board" class="board"></div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

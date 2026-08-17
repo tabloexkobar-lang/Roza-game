@@ -1,0 +1,30 @@
+{
+  "description": "Mapping of character names to emotion image filenames for assets/images/characters.",
+  "icons_metadata": "../icons/metadata.json",
+  "characters": {
+    "nastya": {
+      "normal": "nastya_normal.png",
+      "joy": "nastya_joy.png",
+      "surprise": "nastya_surprise.png",
+      "discontent": "nastya_discontent.png"
+    },
+    "oksana": {
+      "normal": "oksana_normal.png",
+      "joy": "oksana_joy.png",
+      "surprise": "oksana_surprise.png",
+      "discontent": "oksana_discontent.png"
+    },
+    "roza": {
+      "normal": "roza_normal.png",
+      "joy": "roza_joy.png",
+      "surprise": "roza_surprise.png",
+      "discontent": "roza_discontent.png"
+    },
+    "sasha": {
+      "normal": "sasha_normal.png",
+      "joy": "sasha_joy.png",
+      "surprise": "sasha_surprise.png",
+      "discontent": "sasha_discontent.png"
+    }
+  }
+}
