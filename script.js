@@ -7,6 +7,8 @@ const icons = [
     'assets/images/icons/perfume.png'
 ];
 
+const particleColors = ['#ff85a2', '#ff4d6d', '#ffb3c1', '#ffffff', '#ffd166', '#70d6ff'];
+
 const width = 5;
 let boardState = [];
 let activeChar = 'nastya';
@@ -75,21 +77,16 @@ function renderBoard() {
     }
 }
 
-// Проверка наличия хотя бы одного возможного хода
 function hasPossibleMoves() {
     for (let r = 0; r < width; r++) {
         for (let c = 0; c < width; c++) {
             let idx = r * width + c;
-            
-            // Проверка обмена вправо
             if (c < width - 1) {
                 swapInState(idx, idx + 1);
                 let hasMatch = checkMatches().length > 0;
                 swapInState(idx, idx + 1);
                 if (hasMatch) return true;
             }
-            
-            // Проверка обмена вниз
             if (r < width - 1) {
                 swapInState(idx, idx + width);
                 let hasMatch = checkMatches().length > 0;
@@ -123,10 +120,8 @@ async function animateSwap(i1, i2) {
 
     img1.style.zIndex = '100';
     img2.style.zIndex = '100';
-
     img1.style.transition = 'transform 0.25s ease-in-out';
     img2.style.transition = 'transform 0.25s ease-in-out';
-
     img1.style.transform = `translate(${dx}px, ${dy}px)`;
     img2.style.transform = `translate(${-dx}px, ${-dy}px)`;
 
@@ -142,9 +137,7 @@ async function animateSwap(i1, i2) {
 
 async function swapCells(i1, i2) {
     isAnimating = true;
-    
     await animateSwap(i1, i2);
-
     swapInState(i1, i2);
     renderBoard();
 
@@ -157,7 +150,6 @@ async function swapCells(i1, i2) {
         swapInState(i1, i2);
         renderBoard();
     }
-    
     await checkAndHandleDeadlock();
     isAnimating = false;
 }
@@ -183,13 +175,56 @@ function checkMatches() {
     return Array.from(matched);
 }
 
+function createExplosion(cell) {
+    // Задержка 180мс: ждем пока иконка максимально "набухнет", и в момент сжатия выдаем взрыв
+    setTimeout(() => {
+        const flash = document.createElement('div');
+        flash.className = 'pop-flash';
+        cell.appendChild(flash);
+        setTimeout(() => flash.remove(), 300);
+
+        const particleCount = 12; // Больше частиц
+        for (let i = 0; i < particleCount; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            
+            const size = Math.floor(Math.random() * 8) + 8; // Крупнее
+            const color = particleColors[Math.floor(Math.random() * particleColors.length)];
+            
+            // Распределяем по кругу со случайным разбросом
+            const angle = (Math.PI * 2 * i) / particleCount + (Math.random() * 0.5);
+            const distance = Math.floor(Math.random() * 45) + 40; // Дальше летят
+            
+            const dx = Math.cos(angle) * distance;
+            // Добавляем +20 к dy, чтобы имитировать опускание частиц вниз (гравитация)
+            const dy = Math.sin(angle) * distance + 20; 
+
+            p.style.width = `${size}px`;
+            p.style.height = `${size}px`;
+            p.style.backgroundColor = color;
+            p.style.color = color; // Для свечения (box-shadow)
+            p.style.setProperty('--dx', `${dx}px`);
+            p.style.setProperty('--dy', `${dy}px`);
+            
+            cell.appendChild(p);
+            setTimeout(() => p.remove(), 450);
+        }
+    }, 180);
+}
+
 async function processMatches() {
     let matches = checkMatches();
     while (matches.length > 0) {
         matches.forEach(idx => {
-            if (boardEl.children[idx]) boardEl.children[idx].classList.add('pop');
+            const cell = boardEl.children[idx];
+            if (cell) {
+                cell.classList.add('pop');
+                createExplosion(cell);
+            }
         });
-        await delay(250);
+        
+        // Ждем 420мс, чтобы вся красота (набухание + взрыв) успела отработать
+        await delay(420);
 
         matches.forEach(idx => boardState[idx] = null);
         renderBoard();
@@ -227,7 +262,7 @@ async function checkAndHandleDeadlock() {
 
 function triggerJoy() {
     avatarEl.src = `assets/images/characters/${activeChar}_joy.png`;
-    bubbleEl.innerText = 'Отлично!';
+    bubbleEl.innerText = 'Супер!';
     setTimeout(() => {
         avatarEl.src = `assets/images/characters/${activeChar}_normal.png`;
         bubbleEl.innerText = 'Привет!';
