@@ -124,3 +124,15 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100dvh; background: #ff
     70% { transform: scale(0.95); }
     100% { transform: scale(1); }
 }
+
+/* Анимация активации шприца */
+.syringe-activate {
+    animation: syringePush 0.4s ease-in-out forwards;
+}
+
+@keyframes syringePush {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.2) rotate(-10deg); }
+    60% { transform: scale(0.9) rotate(5deg); }
+    100% { transform: scale(0); opacity: 0; }
+}

@@ -1,3 +1,7 @@
+const BONUS_ICONS = {
+    syringe: 'assets/images/icons/syringe.png',  // Пока заглушка
+};
+
 const icons = [
     'assets/images/icons/dryer.png',
     'assets/images/icons/flacon.png',
@@ -68,7 +72,14 @@ function renderBoard() {
                 }
                 
                 if (targetIndex >= 0 && targetIndex < width * width && targetIndex !== touchStartIndex) {
-                    swapCells(touchStartIndex, targetIndex);
+                    // Проверяем, не шприц ли это
+                    if (boardState[touchStartIndex] === BONUS_ICONS.syringe) {
+                        activateSyringe(touchStartIndex);
+                    } else if (boardState[targetIndex] === BONUS_ICONS.syringe) {
+                        activateSyringe(targetIndex);
+                    } else {
+                        swapCells(touchStartIndex, targetIndex);
+                    }
                 }
             }
             touchStartIndex = null;
@@ -136,6 +147,65 @@ async function animateSwap(i1, i2) {
     img2.style.zIndex = '';
 }
 
+async function activateSyringe(index) {
+    isAnimating = true;
+    
+    // Определяем направление (горизонтально или вертикально)
+    const row = Math.floor(index / width);
+    const col = index % width;
+    
+    // Анимация шприца
+    const cell = boardEl.children[index];
+    const img = cell ? cell.querySelector('img') : null;
+    if (img) {
+        img.classList.add('syringe-activate');
+    }
+    
+    await delay(400);
+    
+    // Очищаем ряд или колонну (пока ряд)
+    for (let c = 0; c < width; c++) {
+        const idx = row * width + c;
+        if (idx !== index) {
+            const targetCell = boardEl.children[idx];
+            if (targetCell) {
+                targetCell.classList.add('pop');
+                createExplosion(targetCell);
+            }
+        }
+    }
+    
+    await delay(420);
+    
+    // Убираем иконки из ряда
+    for (let c = 0; c < width; c++) {
+        const idx = row * width + c;
+        boardState[idx] = null;
+    }
+    
+    renderBoard();
+    await delay(150);
+    
+    // Заполняем сверху
+    for (let c = 0; c < width; c++) {
+        for (let r = width - 1; r >= 0; r--) {
+            if (boardState[r * width + c] === null) {
+                for (let k = r - 1; k >= 0; k--) {
+                    if (boardState[k * width + c] !== null) {
+                        boardState[r * width + c] = boardState[k * width + c];
+                        boardState[k * width + c] = null;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    boardState = boardState.map(x => x === null ? getRandomIcon() : x);
+    renderBoard();
+    
+    isAnimating = false;
+}
+
 async function swapCells(i1, i2) {
     isAnimating = true;
     await animateSwap(i1, i2);
@@ -154,6 +224,27 @@ async function swapCells(i1, i2) {
     }
     await checkAndHandleDeadlock();
     isAnimating = false;
+}
+
+function checkFourInRow() {
+    let fours = [];
+    for (let r = 0; r < width; r++) {
+        for (let c = 0; c < width - 3; c++) {
+            let i1 = r * width + c, i2 = r * width + c + 1, i3 = r * width + c + 2, i4 = r * width + c + 3;
+            if (boardState[i1] && boardState[i1] == boardState[i2] && boardState[i1] == boardState[i3] && boardState[i1] == boardState[i4]) {
+                fours.push({ indices: [i1, i2, i3, i4], direction: 'horizontal', row: r, col: c });
+            }
+        }
+    }
+    for (let c = 0; c < width; c++) {
+        for (let r = 0; r < width - 3; r++) {
+            let i1 = r * width + c, i2 = (r + 1) * width + c, i3 = (r + 2) * width + c, i4 = (r + 3) * width + c;
+            if (boardState[i1] && boardState[i1] == boardState[i2] && boardState[i1] == boardState[i3] && boardState[i1] == boardState[i4]) {
+                fours.push({ indices: [i1, i2, i3, i4], direction: 'vertical', row: r, col: c });
+            }
+        }
+    }
+    return fours;
 }
 
 function checkMatches() {
@@ -217,6 +308,14 @@ function createExplosion(cell) {
 async function processMatches() {
     let matches = checkMatches();
     while (matches.length > 0) {
+        // Сохраняем позицию для шприца ДО очистки
+        let syringeIndex = null;
+        const fours = checkFourInRow();
+        if (fours.length > 0) {
+            const firstFour = fours[0];
+            syringeIndex = firstFour.indices[1]; // Вторая ячейка 4-в-ряд
+        }
+        
         matches.forEach(idx => {
             const cell = boardEl.children[idx];
             if (cell) {
@@ -228,7 +327,14 @@ async function processMatches() {
         // Ждем 420мс, чтобы вся красота (набухание + взрыв) успела отработать
         await delay(420);
 
-        matches.forEach(idx => boardState[idx] = null);
+        // Очищаем матчи
+        matches.forEach(idx => {
+            if (syringeIndex !== null && idx === syringeIndex) {
+                boardState[idx] = BONUS_ICONS.syringe; // Ставим шприц
+            } else {
+                boardState[idx] = null;
+            }
+        });
         renderBoard();
         await delay(150);
         
