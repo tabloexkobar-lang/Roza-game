@@ -9,11 +9,12 @@ const icons = [
 
 const particleColors = ['#ff85a2', '#ff4d6d', '#ffb3c1', '#ffffff', '#ffd166', '#70d6ff'];
 
-const width = 5;
+const width = 7;
 let boardState = [];
 let activeChar = 'nastya';
 let touchStartX = 0, touchStartY = 0, touchStartIndex = null;
 let isAnimating = false;
+let matchStreak = 0; // Счётчик серии матчей
 
 const boardEl = document.getElementById('board');
 const avatarEl = document.getElementById('avatar');
@@ -146,6 +147,7 @@ async function swapCells(i1, i2) {
         triggerJoy();
         await processMatches();
     } else {
+        triggerMiss();
         await animateSwap(i1, i2);
         swapInState(i1, i2);
         renderBoard();
@@ -260,13 +262,49 @@ async function checkAndHandleDeadlock() {
     }
 }
 
-function triggerJoy() {
-    avatarEl.src = `assets/images/characters/${activeChar}_joy.png`;
-    bubbleEl.innerText = 'Супер!';
+let emotionTimeout = null;
+
+function changeEmotion(newEmotion, bubbleText) {
+    // Отменяем все предыдущие таймеры
+    if (emotionTimeout) {
+        clearTimeout(emotionTimeout);
+        emotionTimeout = null;
+    }
+    
+    // Сразу показываем новую эмоцию без задержки
+    avatarEl.src = `assets/images/characters/${activeChar}_${newEmotion}.png`;
+    
+    // Добавляем эффект появления
+    avatarEl.classList.remove('avatar-pop');
+    void avatarEl.offsetWidth; // Перезапуск анимации
+    avatarEl.classList.add('avatar-pop');
+    
+    if (bubbleText) {
+        bubbleEl.innerText = bubbleText;
+    }
+    
+    // Убираем анимацию после завершения
     setTimeout(() => {
-        avatarEl.src = `assets/images/characters/${activeChar}_normal.png`;
-        bubbleEl.innerText = 'Привет!';
-    }, 1000);
+        avatarEl.classList.remove('avatar-pop');
+    }, 600);
+}
+
+function triggerJoy() {
+    matchStreak++;
+    changeEmotion('joy', 'Супер!');
+    
+    setTimeout(() => {
+        changeEmotion('normal', 'Привет!');
+    }, 1500);
+}
+
+function triggerMiss() {
+    matchStreak = 0;
+    changeEmotion('discontent', 'Ой...');
+    
+    setTimeout(() => {
+        changeEmotion('normal', 'Привет!');
+    }, 2000);
 }
 
 function switchLocation(loc, char, bg) {

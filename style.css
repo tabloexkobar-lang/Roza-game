@@ -12,7 +12,7 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100dvh; background: #ff
     border-bottom: 4px solid #ff85a2;
 }
 
-.avatar-box { position: absolute; bottom: 8px; left: 12px; width: 70px; }
+.avatar-box { position: absolute; bottom: 8px; left: 12px; width: 100px; }
 .avatar-box img { width: 100%; height: auto; }
 .bubble { position: absolute; top: -28px; background: #fff; padding: 4px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
 
@@ -24,10 +24,10 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100dvh; background: #ff
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    grid-template-rows: repeat(5, 1fr);
-    gap: 4px;
-    padding: 6px;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    gap: 2px;
+    padding: 3px;
     background: rgba(255,255,255,0.4);
     user-select: none;
     position: relative;
@@ -102,4 +102,25 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100dvh; background: #ff
 @keyframes sparkFly {
     0% { transform: translate(0, 0) scale(1); opacity: 1; }
     100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+}
+
+/* Плавная смена эмоций персонажа */
+#avatar {
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.avatar-fade {
+    opacity: 0;
+    transform: scale(0.7);
+}
+
+.avatar-pop {
+    animation: avatarBounce 0.6s ease;
+}
+
+@keyframes avatarBounce {
+    0% { transform: scale(0.7); }
+    40% { transform: scale(1.15); }
+    70% { transform: scale(0.95); }
+    100% { transform: scale(1); }
 }
